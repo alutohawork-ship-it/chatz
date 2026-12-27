@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2b3d">
+<title>Chat-Z</title>
+<style>
+:root{--harbor:#0f2b3d;--deep:#0a1f2d;--chalk:#eef2f3;--paper:#fff;--gold:#e3a72f;--buy:#14935f;--sell:#cf3f56;--mute:#6b7f8c;--mine:#cfe7e4;--line:#d9e2e6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--chalk);color:#14232d;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+/* masuk */
+#auth{min-height:100%;display:grid;place-items:center;padding:20px;background:var(--harbor)}
+.card{width:min(420px,100%);background:var(--paper);border-radius:14px;padding:26px 22px}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.logo b{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--harbor);color:var(--gold);font-size:20px;font-weight:800}
+.logo span{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.card p{color:var(--mute);margin-bottom:16px}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
+.row{display:flex;gap:8px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}
+select{width:132px;flex:none}
+.btn{width:100%;margin-top:16px;padding:12px;border-radius:9px;background:var(--harbor);color:#fff;font-weight:700}
+.btn:hover{background:var(--deep)}
+.err{color:var(--sell);font-size:13px;min-height:18px;margin-top:8px}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+/* aplikasi */
+#app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr)}
+#side,#main{min-height:0;display:flex;flex-direction:column;background:var(--paper)}
+#main{background:var(--chalk)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--harbor);color:#fff}
+.top h2{font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{display:block;font-size:12px;opacity:.7;font-weight:400}
+.top button{color:#fff;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.12);font-size:13px}
+#list{overflow:auto;flex:1}
+.chat{display:flex;gap:11px;width:100%;padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.chat:hover,.chat.on{background:#f1f6f7}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--harbor)}
+.av.ch{background:var(--gold);color:var(--deep);border-radius:12px}
+.ct{flex:1;min-width:0}
+.ct div{display:flex;justify-content:space-between;gap:8px}
+.ct b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct span{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct i{font-style:normal;font-size:12px;color:var(--mute)}
+.un{background:var(--buy);color:#fff;border-radius:10px;font-size:12px;padding:0 7px;font-weight:700}
+#msgs{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:min(82%,520px);padding:7px 10px 5px;border-radius:12px;background:var(--paper);align-self:flex-start;word-wrap:break-word;overflow-wrap:anywhere}
+.m.me{background:var(--mine);align-self:flex-end}
+.m .n{font-size:12px;font-weight:700;color:var(--harbor)}
+.m time{display:block;text-align:right;font-size:11px;color:var(--mute)}
+.sig{align-self:stretch;max-width:460px;border-left:5px solid var(--buy);padding:10px 12px}
+.sig.SELL{border-color:var(--sell)}
+.sig h4{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.tag{font-size:11px;padding:1px 7px;border-radius:6px;background:#e7eef1;color:var(--harbor);font-weight:700}
+.tag.run{background:#d4f1e3;color:var(--buy)}.tag.win{background:var(--buy);color:#fff}.tag.loss{background:var(--sell);color:#fff}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.lv div{background:#f3f7f8;border-radius:8px;padding:5px 8px;font-size:12px;color:var(--mute)}
+.lv b{display:block;font-size:14px;color:#14232d;font-variant-numeric:tabular-nums}
+.lv .sl b{color:var(--sell)}.lv .tp b{color:var(--buy)}
+.rr{font-size:12px;color:var(--mute)}
+.sys{align-self:center;background:#dfe8eb;color:var(--mute);font-size:12px;border-radius:8px;padding:2px 10px}
+#bar{display:flex;gap:8px;padding:9px 10px;background:var(--paper);border-top:1px solid var(--line)}
+#bar input{border-radius:20px}
+#bar button{flex:none;width:44px;border-radius:50%;background:var(--harbor);color:var(--gold);font-weight:800}
+.ro{padding:12px;text-align:center;color:var(--mute);font-size:13px;background:var(--paper);border-top:1px solid var(--line)}
+.empty{margin:auto;color:var(--mute);text-align:center;padding:30px}
+#toast{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:9;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#toast div{background:var(--deep);color:#fff;border-left:4px solid var(--gold);border-radius:10px;padding:9px 12px;font-size:13px;white-space:pre-line}
+@media(max-width:759px){#app.chatOpen #side{display:none}#app:not(.chatOpen) #main{display:none}.back{display:inline-block!important}}
+@media(min-width:760px){#app{grid-template-columns:340px 1fr}#side{border-right:1px solid var(--line)}.back{display:none!important}}
+.back{display:none}
+@media(prefers-reduced-motion:no-preference){.m{animation:pop .15s ease-out}@keyframes pop{from{transform:scale(.96);opacity:0}}}
+</style>
+</head>
+<body>
+
+<section id="auth" class="hide">
+  <div class="card">
+    <div class="logo"><b>Z</b><span>Chat-Z</span></div>
+    <p>Chat dan signal trading dalam satu aplikasi. Masuk dengan nomor ponsel Anda.</p>
+    <div id="s1">
+      <label for="cc">Nomor ponsel</label>
+      <div class="row"><select id="cc" aria-label="Kode negara"></select><input id="ph" type="tel" inputmode="tel" placeholder="812 3456 7890" autocomplete="tel-national"></div>
+      <label for="nm">Nama tampilan</label>
+      <input id="nm" maxlength="30" placeholder="Nama Anda" autocomplete="name">
+      <button class="btn" id="send">Kirim kode</button>
+    </div>
+    <div id="s2" class="hide">
+      <label for="otp">Kode 6 digit untuk <span id="to"></span></label>
+      <input id="otp" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+      <button class="btn" id="ok">Masuk</button>
+      <button class="note" id="chg" style="display:block;margin-top:10px;text-decoration:underline">Ganti nomor</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <p class="note" id="modeNote"></p>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <aside id="side">
+    <div class="top"><h2>Chat-Z<small id="me"></small></h2><button id="out">Keluar</button></div>
+    <div id="list"></div>
+  </aside>
+  <main id="main">
+    <div class="top"><button class="back" id="back" aria-label="Kembali">←</button><h2 id="ttl">Pilih chat<small id="sub"></small></h2><button id="sim" class="hide">Simulasi signal</button></div>
+    <div id="msgs"><div class="empty">Pilih chat di kiri untuk mulai.</div></div>
+    <form id="bar" class="hide"><input id="tx" placeholder="Tulis pesan" autocomplete="off" aria-label="Pesan"><button aria-label="Kirim">➤</button></form>
+    <div id="ro" class="ro hide">Channel ini hanya bisa dikirimi oleh admin dan bot signal.</div>
+  </main>
+</div>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+/* ===== Pengaturan =====
+   API kosong  → MODE DEMO (data di perangkat ini, kode OTP tampil di layar).
+   API diisi URL Worker Anda → MODE ONLINE (OTP, chat, signal lewat server). */
+const API = '';
+const K = 'chatz_v1';
+const COUNTRIES = [['ID','+62'],['MY','+60'],['SG','+65'],['PH','+63'],['TH','+66'],['VN','+84'],['IN','+91'],['AE','+971'],['SA','+966'],['TR','+90'],['GB','+44'],['DE','+49'],['US','+1'],['BR','+55'],['NG','+234'],['AU','+61'],['JP','+81'],['KR','+82']];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm = t => new Date(t).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+const fx = n => Number(n).toFixed(2);
+
+function seed(){
+  const t = Date.now();
+  return {user:null, last:0, open:null, read:{},
+    chats:[
+      {id:'ch_signal', type:'channel', name:'Alu Signal Z · Auto Signal', admin:true},
+      {id:'gr_vip', type:'group', name:'Ruang VIP', admin:false},
+      {id:'me', type:'group', name:'Catatan saya', admin:false}],
+    msgs:{ch_signal:[{id:'w1', t, type:'sys', text:'Signal otomatis dari bot Alu Signal Z tampil di sini.'}], gr_vip:[], me:[]}};
+}
+let S; try { S = JSON.parse(localStorage.getItem(K)) || seed(); } catch(e) { S = seed(); }
+const save = () => localStorage.setItem(K, JSON.stringify(S));
+const chatOf = id => S.chats.find(c => c.id === id);
+const lastOf = id => (S.msgs[id] || []).slice(-1)[0];
+const unread = id => (S.msgs[id] || []).filter(m => m.t > (S.read[id] || 0) && m.from !== (S.user && S.user.phone) && m.type !== 'sys').length;
+
+/* ===== Suara & notifikasi ===== */
+let ac;
+function beep(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+  [880, 1175, 1480].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .15;
+    o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.3, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .24); }); } catch(e){} }
+function toast(msg){ const d = document.createElement('div'); d.textContent = msg; $('#toast').appendChild(d); setTimeout(() => d.remove(), 6000); }
+function alertNew(c, m){
+  const txt = m.type === 'signal' ? `Signal ${m.sig.pair} ${m.sig.side}\nEntry ${fx(m.sig.entry)} · SL ${fx(m.sig.sl)}` : (m.name + ': ' + m.text);
+  beep(); toast(c.name + '\n' + txt);
+  try { if ('Notification' in window && Notification.permission === 'granted') { const o = {body:txt, tag:m.id};
+    navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => r ? r.showNotification(c.name, o) : new Notification(c.name, o)); } } catch(e){}
+}
+
+/* ===== Server (mode online) ===== */
+async function api(path, body){
+  const r = await fetch(API + path, {method: body ? 'POST' : 'GET', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + ((S.user && S.user.token) || '')}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json(); if (!r.ok || j.ok === false) throw new Error(j.msg || 'Permintaan gagal'); return j;
+}
+function merge(chats, msgs){
+  (chats || []).forEach(c => { if (!chatOf(c.id)) S.chats.push(c); });
+  (msgs || []).forEach(m => { const a = S.msgs[m.chat] = S.msgs[m.chat] || [], i = a.findIndex(x => x.id === m.id);
+    S.last = Math.max(S.last, m.u || m.t);
+    if (i < 0) { a.push(m); if (m.from !== S.user.phone && S.open !== m.chat) alertNew(chatOf(m.chat) || {name:'Chat-Z'}, m); }
+    else if ((m.u || 0) > (a[i].u || 0)) a[i] = m; });
+  Object.values(S.msgs).forEach(a => a.sort((x, y) => x.t - y.t)); save(); draw();
+}
+async function poll(){ if (!API || !S.user) return; try { const j = await api('/chatz/sync?since=' + S.last); merge(j.chats, j.msgs); } catch(e){} }
+
+/* ===== Masuk dengan nomor ponsel ===== */
+let pending = null;
+$('#cc').innerHTML = COUNTRIES.map(c => `<option value="${c[1]}">${c[0]} ${c[1]}</option>`).join('');
+$('#modeNote').textContent = API ? '' : 'Mode demo: kode verifikasi muncul di layar dan data tersimpan di perangkat ini.';
+const fail = m => { $('#err').textContent = m || ''; };
+$('#send').onclick = async () => {
+  const digits = $('#ph').value.replace(/\D/g, '').replace(/^0+/, ''), name = $('#nm').value.trim();
+  if (digits.length < 6 || digits.length > 13) return fail('Nomor tidak valid. Isi tanpa kode negara, contoh 81234567890.');
+  if (!name) return fail('Isi nama tampilan.');
+  const phone = $('#cc').value + digits; fail();
+  try {
+    if (API) await api('/chatz/otp/request', {phone});
+    else { pending = String(Math.floor(100000 + Math.random() * 900000)); toast('Kode demo: ' + pending); }
+    pending = {phone, name, code: API ? null : pending};
+    $('#to').textContent = phone; $('#s1').classList.add('hide'); $('#s2').classList.remove('hide'); $('#otp').focus();
+  } catch(e) { fail(e.message); }
+};
+$('#chg').onclick = () => { $('#s2').classList.add('hide'); $('#s1').classList.remove('hide'); fail(); };
+$('#ok').onclick = async () => {
+  const code = $('#otp').value.trim(); if (code.length !== 6) return fail('Masukkan 6 digit kode.');
+  try {
+    if (API) { const j = await api('/chatz/otp/verify', {phone: pending.phone, code, name: pending.name}); S.user = {phone: pending.phone, name: pending.name, token: j.token}; merge(j.chats, j.msgs); }
+    else { if (code !== pending.code) return fail('Kode salah. Cek lagi kode yang tampil.'); S.user = {phone: pending.phone, name: pending.name, token: 'demo'}; }
+    save(); fail(); boot();
+  } catch(e) { fail(e.message); }
+};
+$('#out').onclick = () => { if (confirm('Keluar dari Chat-Z di perangkat ini?')) { localStorage.removeItem(K); location.reload(); } };
+
+/* ===== Tampilan ===== */
+function draw(){
+  if (!S.user) return;
+  $('#me').textContent = S.user.name + ' · ' + S.user.phone;
+  $('#list').innerHTML = S.chats.map(c => { const l = lastOf(c.id), u = unread(c.id);
+    const pv = !l ? 'Belum ada pesan' : l.type === 'signal' ? `${l.sig.side} ${l.sig.pair} @ ${fx(l.sig.entry)}` : (l.text || '');
+    return `<button class="chat ${S.open === c.id ? 'on' : ''}" data-id="${c.id}"><div class="av ${c.type === 'channel' ? 'ch' : ''}">${esc(c.name[0])}</div><div class="ct"><div><b>${esc(c.name)}</b><i>${l ? hm(l.t) : ''}</i></div><div><span>${esc(pv)}</span>${u ? `<em class="un">${u}</em>` : ''}</div></div></button>`; }).join('');
+  document.querySelectorAll('.chat').forEach(b => b.onclick = () => openChat(b.dataset.id));
+  if (S.open) drawMsgs();
+}
+function sigCard(m){
+  const s = m.sig, risk = Math.abs(s.entry - s.sl), r = p => (Math.abs(p - s.entry) / risk).toFixed(1);
+  const st = s.status === 'WIN' ? ['win', 'TP tercapai'] : s.status === 'LOSS' ? ['loss', 'Kena SL'] : s.status === 'RUN' ? ['run', 'Berjalan'] : ['', 'Menunggu limit'];
+  return `<div class="m sig ${s.side}"><h4><span>${esc(s.pair)} ${esc(s.side)}${s.status === 'WAIT' ? ' LIMIT' : ''}</span><span class="tag ${st[0]}">${st[1]}</span></h4>
+  <div class="rr">${esc(s.mode)} · risiko ${(risk / (s.pair === 'BTCUSD' ? 1 : .1)).toFixed(0)} pip</div>
+  <div class="lv"><div>Entry<b>${fx(s.entry)}</b></div><div class="sl">SL<b>${fx(s.sl)}</b></div><div class="tp">TP1<b>${fx(s.tp1)}</b></div><div class="tp">TP2<b>${fx(s.tp2)}</b></div><div class="tp">MAX TP<b>${fx(s.tp3)}</b></div><div>RR<b>1:${r(s.tp3)}</b></div></div>
+  <time>${hm(m.t)}</time></div>`;
+}
+function drawMsgs(){
+  const el = $('#msgs'), a = S.msgs[S.open] || [], near = el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+  el.innerHTML = a.length ? a.map(m => m.type === 'sys' ? `<div class="sys">${esc(m.text)}</div>` : m.type === 'signal' ? sigCard(m)
+    : `<div class="m ${m.from === S.user.phone ? 'me' : ''}">${m.from === S.user.phone ? '' : `<div class="n">${esc(m.name)}</div>`}${esc(m.text)}<time>${hm(m.t)}</time></div>`).join('') : '<div class="empty">Belum ada pesan.</div>';
+  if (near) el.scrollTop = el.scrollHeight;
+}
+function openChat(id){
+  S.open = id; const c = chatOf(id); S.read[id] = Date.now(); save();
+  $('#app').classList.add('chatOpen'); $('#ttl').firstChild.textContent = c.name;
+  $('#sub').textContent = c.type === 'channel' ? 'Channel · signal otomatis' : 'Grup';
+  const canPost = c.type !== 'channel' || c.admin;
+  $('#bar').classList.toggle('hide', !canPost); $('#ro').classList.toggle('hide', canPost);
+  $('#sim').classList.toggle('hide', !(c.type === 'channel' && c.admin));
+  draw(); const el = $('#msgs'); el.scrollTop = el.scrollHeight; if (canPost) $('#tx').focus({preventScroll:true});
+}
+$('#back').onclick = () => { S.open = null; $('#app').classList.remove('chatOpen'); draw(); };
+
+/* ===== Kirim pesan & signal ===== */
+function push(chat, m){ (S.msgs[chat] = S.msgs[chat] || []).push(m); if (!API) S.last = Math.max(S.last, m.t); save(); draw(); }
+$('#bar').onsubmit = async e => {
+  e.preventDefault(); const text = $('#tx').value.trim(); if (!text) return; $('#tx').value = '';
+  const m = {id: 'm' + Date.now() + Math.random().toString(36).slice(2, 6), chat: S.open, t: Date.now(), from: S.user.phone, name: S.user.name, type: 'text', text};
+  push(S.open, m); S.read[S.open] = Date.now();
+  if (API) { try { await api('/chatz/send', {chat: m.chat, id: m.id, text}); } catch(err) { toast('Pesan belum terkirim: ' + err.message); } }
+};
+/* Demo: bot membuat signal lalu memperbarui statusnya, seperti bot Alu Signal Z */
+$('#sim').onclick = () => {
+  const btc = Math.random() < .3, pair = btc ? 'BTCUSD' : 'XAUUSD', buy = Math.random() < .5, base = btc ? 49300 : 2650, unit = btc ? 40 : 3;
+  const e = +(base + (Math.random() - .5) * unit * 4).toFixed(2), sg = buy ? 1 : -1;
+  const sig = {pair, side: buy ? 'BUY' : 'SELL', mode: Math.random() < .5 ? 'Scalping' : 'Intraday', entry: e, sl: +(e - sg * unit).toFixed(2), tp1: +(e + sg * unit).toFixed(2), tp2: +(e + sg * unit * 1.5).toFixed(2), tp3: +(e + sg * unit * 2).toFixed(2), status: 'WAIT'};
+  const m = {id: 's' + Date.now(), chat: 'ch_signal', t: Date.now(), from: 'bot', name: 'Alu Signal Z', type: 'signal', sig};
+  push('ch_signal', m); if (S.open !== 'ch_signal') alertNew(chatOf('ch_signal'), m); else beep();
+  const upd = (status, text, ms) => setTimeout(() => { m.sig.status = status; push('ch_signal', {id: 'u' + Date.now(), t: Date.now(), type: 'sys', text}); }, ms);
+  upd('RUN', `${pair} ${sig.side}: entry aktif @ ${fx(e)}`, 5000);
+  upd(Math.random() < .65 ? 'WIN' : 'LOSS', `${pair} ${sig.side}: selesai`, 11000);
+};
+window.addEventListener('storage', ev => { if (ev.key === K && ev.newValue) { try { S = JSON.parse(ev.newValue); draw(); } catch(e){} } });
+
+function boot(){
+  $('#auth').classList.add('hide'); $('#app').classList.remove('hide'); draw();
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  if (API) { poll(); setInterval(poll, 3000); }
+}
+if (S.user) boot(); else $('#auth').classList.remove('hide');
+</script>
+</body>
+</html>

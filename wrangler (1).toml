@@ -1,0 +1,8 @@
+name = "chatz-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOW_ORIGIN = "https://GANTI-DOMAIN-CHAT-Z"
+ADMIN_PHONES = "+628xxxxxxxxxx"
+# Secret: wrangler secret put SUPABASE_URL | SUPABASE_ANON_KEY | SUPABASE_SERVICE_KEY | BOT_KEY
